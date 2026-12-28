@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BankTools — Gold Loan Calculator</title>
+  <meta name="description" content="Simple, mobile- and desktop-friendly banking utility tools. Calculate gold loan interest and total payable amount instantly.">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("banktools-theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">₹</div>
+          <div>
+            <h1 class="brand-name">BankTools</h1>
+            <p class="brand-subtitle">Simple Banking Utilities</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="theme-toggle"
+          class="theme-toggle"
+          aria-label="Switch to night mode"
+          aria-pressed="false"
+        >
+          <svg class="theme-icon icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="theme-icon icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <span class="theme-label" id="theme-label">Night</span>
+        </button>
+      </div>
+
+      <nav class="tool-nav" aria-label="Banking tools">
+        <button type="button" class="tool-tab active" data-tool="gold-loan" aria-current="page">
+          Gold Loan Calculator
+        </button>
+        <button type="button" class="tool-tab upcoming" disabled title="More tools coming soon">
+          + More tools soon
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section id="gold-loan" class="tool-panel" aria-labelledby="gold-loan-heading">
+      <div class="section-intro">
+        <div>
+          <span class="badge">Tool 01</span>
+          <h2 id="gold-loan-heading" class="section-title">Gold Loan Calculator</h2>
+          <p class="section-desc">
+            Calculate interest amount using <strong>I = P × R%</strong> and see the total payable amount (Loan + Interest).
+          </p>
+        </div>
+        <div class="formula-pill" aria-label="Calculation formula">
+          <span>I = P × R%</span>
+          <span class="pill-divider">|</span>
+          <span>Total = P + I</span>
+        </div>
+      </div>
+
+      <div class="calculator-grid">
+        <!-- Input Card -->
+        <div class="card input-card">
+          <div class="card-header">
+            <h3>Loan Details</h3>
+            <label class="currency-control">
+              <span class="sr-only">Currency</span>
+              <select id="currency" aria-label="Select currency">
+                <option value="INR" selected>₹ INR</option>
+                <option value="USD">$ USD</option>
+                <option value="EUR">€ EUR</option>
+                <option value="GBP">£ GBP</option>
+              </select>
+            </label>
+          </div>
+
+          <form id="gold-loan-form" novalidate>
+            <div class="field-group">
+              <label for="principal">Loan Amount (P)</label>
+              <div class="input-wrapper">
+                <span class="input-prefix" id="currency-prefix" aria-hidden="true">₹</span>
+                <input
+                  type="number"
+                  id="principal"
+                  name="principal"
+                  inputmode="decimal"
+                  min="0"
+                  step="any"
+                  placeholder="e.g. 100000"
+                  value="100000"
+                  autocomplete="off"
+                  required
+                >
+              </div>
+              <p class="field-error" id="principal-error" role="alert"></p>
+            </div>
+
+            <div class="field-group rate-switch-group">
+              <span class="field-label-text" id="rate-switch-label">Quick Interest Rate</span>
+              <div class="rate-switch-control" role="group" aria-labelledby="rate-switch-label">
+                <button type="button" class="rate-option" id="rate-opt-low" data-rate="12.68">12.68%</button>
+                <label class="switch" title="Toggle between 12.68% and 13.52%">
+                  <input
+                    type="checkbox"
+                    id="rate-toggle"
+                    aria-label="Toggle interest rate between 12.68% and 13.52%"
+                    checked
+                  >
+                  <span class="slider"></span>
+                </label>
+                <button type="button" class="rate-option active" id="rate-opt-high" data-rate="13.52">13.52%</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="rate">Interest Rate (R)</label>
+              <div class="input-wrapper">
+                <input
+                  type="number"
+                  id="rate"
+                  name="rate"
+                  inputmode="decimal"
+                  min="0"
+                  step="any"
+                  placeholder="e.g. 13.52"
+                  value="13.52"
+                  autocomplete="off"
+                  required
+                >
+                <span class="input-suffix" aria-hidden="true">%</span>
+              </div>
+              <p class="field-error" id="rate-error" role="alert"></p>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Calculate</button>
+              <button type="button" id="reset-btn" class="btn btn-secondary">Reset</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Result Card -->
+        <div class="card result-card" aria-live="polite">
+          <div class="card-header">
+            <h3>Calculation Summary</h3>
+            <button type="button" id="copy-btn" class="btn btn-ghost" title="Copy summary to clipboard">
+              Copy
+            </button>
+          </div>
+
+          <div class="total-banner">
+            <span class="total-label">Total Payable (Loan + Interest)</span>
+            <strong class="total-value" id="total-output">₹1,13,520.00</strong>
+          </div>
+
+          <div class="breakdown-grid">
+            <div class="metric-box">
+              <span class="metric-label">Loan Amount (P)</span>
+              <span class="metric-value" id="principal-output">₹1,00,000.00</span>
+            </div>
+            <div class="metric-box highlight-gold">
+              <span class="metric-label">Interest Amount (I)</span>
+              <span class="metric-value" id="interest-output">₹13,520.00</span>
+            </div>
+          </div>
+
+          <div class="ratio-section">
+            <div class="ratio-bar" role="img" id="ratio-bar" aria-label="Principal and interest share">
+              <div class="ratio-segment ratio-principal" id="bar-principal" style="width: 88.09%;"></div>
+              <div class="ratio-segment ratio-interest" id="bar-interest" style="width: 11.91%;"></div>
+            </div>
+            <div class="ratio-legend">
+              <span class="legend-item">
+                <i class="dot dot-principal" aria-hidden="true"></i>
+                Principal: <strong id="principal-share">88.1%</strong>
+              </span>
+              <span class="legend-item">
+                <i class="dot dot-interest" aria-hidden="true"></i>
+                Interest: <strong id="interest-share">11.9%</strong>
+              </span>
+            </div>
+          </div>
+
+          <div class="steps-box">
+            <p class="steps-title">Formula Breakdown</p>
+            <p class="step-line" id="step-interest">I = 1,00,000.00 × 13.52% = ₹13,520.00</p>
+            <p class="step-line" id="step-total">Total = 1,00,000.00 + 13,520.00 = ₹1,13,520.00</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>BankTools — Plain HTML, CSS &amp; JS utility suite. Calculations are performed locally in your browser.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
